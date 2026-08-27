@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment variables & secrets
+.env
+.env*.local
+.env.production
+.env.development
+
+# Build & output artifacts
+dist/
+build/
+coverage/
+*.log
+
+# IDE & Editor metadata
+.vscode/
+.idea/
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+# Operating System
+.DS_Store
+Thumbs.db

@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ──────────────────────────────────────────────
+// Enums
+// ──────────────────────────────────────────────
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+// ──────────────────────────────────────────────
+// Models
+// ──────────────────────────────────────────────
+
+/// A bookable resource (room, desk, projector, etc.)
+model Resource {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  capacity  Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  bookings Booking[]
+
+  @@map("resources")
+}
+
+/// A time-slot reservation against a Resource.
+model Booking {
+  id         String        @id @default(uuid()) @db.Uuid
+  resourceId String        @db.Uuid
+  title      String
+  startTime  DateTime      @db.Timestamptz(3)
+  endTime    DateTime      @db.Timestamptz(3)
+  status     BookingStatus @default(CONFIRMED)
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime      @updatedAt @db.Timestamptz(3)
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@index([resourceId])
+  @@index([resourceId, startTime])
+  @@index([resourceId, status])
+  @@map("bookings")
+}

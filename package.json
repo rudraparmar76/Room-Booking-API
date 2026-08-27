@@ -1,0 +1,24 @@
+{
+  "name": "room-booking-graphql-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "db:test": "bun scripts/test-db-connection.ts",
+    "db:test:constraint": "bun scripts/test-exclusion-constraint.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "prisma": "^6.4.1",
+    "typescript": "latest"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.4.1",
+    "graphql": "^17.0.2",
+    "graphql-yoga": "^5.22.0"
+  }
+}

@@ -1,0 +1,92 @@
+"""Custom scalar representing ISO-8601 formatted date-time string."""
+scalar DateTime
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+type Query {
+  health: String!
+
+  """Return all resources, newest first."""
+  resources: [Resource!]!
+
+  """Return a single resource by its UUID."""
+  resource(id: ID!): Resource!
+
+  """Check if a resource is available (no conflicting CONFIRMED booking) for a given time window."""
+  availability(
+    resourceId: ID!
+    startTime: DateTime!
+    endTime: DateTime!
+  ): Boolean!
+
+  """Return a cursor-paginated connection of bookings ordered by startTime ASC, then id ASC."""
+  bookings(
+    first: Int
+    after: String
+    resourceId: ID
+    status: BookingStatus
+  ): BookingConnection!
+}
+
+type Mutation {
+  """Create a new bookable resource."""
+  createResource(name: String!, capacity: Int!): Resource!
+
+  """Create a new confirmed booking for a resource."""
+  createBooking(
+    resourceId: ID!
+    title: String!
+    startTime: DateTime!
+    endTime: DateTime!
+  ): Booking!
+
+  """Reschedule a confirmed booking to a new time window."""
+  rescheduleBooking(
+    id: ID!
+    startTime: DateTime!
+    endTime: DateTime!
+  ): Booking!
+
+  """Cancel an existing booking (transitions status to CANCELLED)."""
+  cancelBooking(id: ID!): Booking!
+
+  """Permanently delete a booking record."""
+  deleteBooking(id: ID!): Boolean!
+}
+
+type Resource {
+  id: ID!
+  name: String!
+  capacity: Int!
+  createdAt: DateTime!
+}
+
+type Booking {
+  id: ID!
+  resourceId: ID!
+  title: String!
+  startTime: DateTime!
+  endTime: DateTime!
+  status: BookingStatus!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  resource: Resource!
+}
+
+type BookingConnection {
+  edges: [BookingEdge!]!
+  pageInfo: PageInfo!
+}
+
+type BookingEdge {
+  cursor: String!
+  node: Booking!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
